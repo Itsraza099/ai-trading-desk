@@ -20,6 +20,7 @@ def _equity(path, ts):
 
 
 def test_alerts_once_per_outage_then_recovery(cfg, tmp_path):
+    cfg.raw["health"] = {"self_heal": False}      # no real systemctl calls (e.g. on a Linux CI runner)
     (tmp_path / "data").mkdir()
     now = 1_796_700_000_000
     _equity(tmp_path / "data" / "intraday.db", now - 60 * 60_000)        # last intraday run 60 min ago: late
