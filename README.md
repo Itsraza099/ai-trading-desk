@@ -1,5 +1,7 @@
 # crypto-desk
 
+[![tests](https://github.com/Itsraza099/ai-trading-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/Itsraza099/ai-trading-desk/actions/workflows/tests.yml)
+
 **An AI-assisted crypto day-trading desk, run as a controlled experiment on paper money.**
 
 Rule-based setups on Hyperliquid perpetual futures are traded side by side by a plain rules account (the control
