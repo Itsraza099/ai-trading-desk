@@ -1,7 +1,7 @@
 // v3 Trades: every paper trade (filterable) with its full story, plus every setup the scanner flagged and where it stopped.
 import { useEffect, useMemo, useState } from "react";
 import { Candles, Marker, PLine } from "../components/charts";
-import { api, usePoll } from "../lib/api";
+import { api, usePoll, chartUrl } from "../lib/api";
 import { ACC, OUT, PIPE, SETUP, stages } from "./AgentDesk";
 import { Badge, Card, CoinIcon, dayTime, Empty, fmt, Gl, Icon, Rows, Seg, Side, Tabs, tone } from "./ui";
 
@@ -192,6 +192,6 @@ function aiStep(c: any) {
   return {
     icon: "ai", who: `${AGENT[c.agent] || c.agent}: ${c.verdict === "approve" ? (c.agent === "challenger" ? "no serious objection" : "approved") : c.verdict}`,
     ts: c.ts, tone: bad ? "block" : "ai",
-    body: <>{c.text || "—"}{c.chart && <a href={`/charts/${encodeURIComponent(c.chart)}`} target="_blank" rel="noreferrer" className="chartlink"><Icon n="eye" />chart it saw</a>}</>,
+    body: <>{c.text || "—"}{c.chart && <a href={chartUrl(c.chart)} target="_blank" rel="noreferrer" className="chartlink"><Icon n="eye" />chart it saw</a>}</>,
   };
 }

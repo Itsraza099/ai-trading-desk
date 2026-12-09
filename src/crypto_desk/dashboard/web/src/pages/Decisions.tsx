@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Empty, Lightbox, Seg, Side, Skel } from "../components/ui";
-import { usePoll } from "../lib/api";
+import { usePoll, chartUrl } from "../lib/api";
 import { cls, dLondon, money, pct, px, SETUP, signed, tLondon } from "../lib/format";
 
 type F = "all" | "veto" | "approve" | "daily";
@@ -60,7 +60,7 @@ export default function Decisions() {
                     <p style={{ color: "var(--text)" }}>{ai.reasons}</p>
                     {ai.chart_read && <details><summary>Full chart reading</summary><dl>
                       {Object.entries(ai.chart_read).filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k.replace("_", " ")}</dt><dd>{String(x)}</dd></div>)}</dl></details>}
-                    {ai.chart && <img className="thumb" src={`/charts/${encodeURIComponent(ai.chart)}`} loading="lazy" alt="Chart the AI saw" onClick={(e) => setImg((e.target as HTMLImageElement).src)} />}
+                    {ai.chart && <img className="thumb" src={chartUrl(ai.chart)} loading="lazy" alt="Chart the AI saw" onClick={(e) => setImg((e.target as HTMLImageElement).src)} />}
                   </>}
                 </div>
                 <div>

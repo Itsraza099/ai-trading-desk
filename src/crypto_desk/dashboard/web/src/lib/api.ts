@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/** Static demo build (GitHub Pages): every /api/... answer is a pre-exported JSON file, no server. */
+export const STATIC = (import.meta as any).env?.VITE_STATIC === "1";
+export const staticKey = (path: string) => path.replace(/^\/api\//, "").replace(/[^A-Za-z0-9]+/g, "_");
+export const chartUrl = (name: string) => (STATIC ? "./charts/" : "/charts/") + encodeURIComponent(name);
+
 export async function api<T = any>(path: string): Promise<T> {
+  if (STATIC) {
+    if (path.startsWith("/api/history")) return { candles: [], source: "demo", done: true } as T;
+    const r = await fetch(`./demo-data/${staticKey(path)}.json`);
+    if (!r.ok) throw new Error(`${path}: not in the static demo`);
+    return r.json();
+  }
   const r = await fetch(path, { cache: "no-store" });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json();

@@ -13,11 +13,14 @@ decision the desk makes. It is built to run 24/7 on a small (1 GB) Linux server,
 > and the simulator is the only "exchange". This is an engineering project, not financial advice.
 > (UK: the FCA bans the sale of crypto derivatives to retail consumers.)
 
-![Terminal](docs/screenshots/terminal.png)
+### ▶ [Open the live demo](https://itsraza099.github.io/ai-trading-desk/) (runs in the browser, nothing to install)
 
-<sub>Screenshots use the built-in demo data (`--demo`), not real results.</sub>
+[![Terminal](docs/screenshots/terminal.png)](https://itsraza099.github.io/ai-trading-desk/)
 
-## Try the demo (2 commands, no keys, no cost)
+<sub>The demo and screenshots use the built-in fake data (`--demo`), not real results. The live demo is a static
+snapshot rebuilt on every push (`scripts/build_static_demo.py`, `.github/workflows/demo.yml`).</sub>
+
+## Run the demo locally (2 commands, no keys, no cost)
 
 ```bash
 uv sync

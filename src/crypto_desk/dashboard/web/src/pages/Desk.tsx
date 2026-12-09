@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BriefView } from "../components/brief";
 import { Empty, Panel, Skel } from "../components/ui";
-import { usePoll } from "../lib/api";
+import { usePoll, chartUrl } from "../lib/api";
 import { ago, dLondon, SETUP, tLondon } from "../lib/format";
 
 // Layout: the pipeline left-to-right, top-to-bottom, plus the feedback loop.
@@ -161,7 +161,7 @@ export function NodeDetail({ n }: { n: any }) {
           {d.objections?.length > 0 && <ul className="t2" style={{ margin: 0, paddingLeft: 18 }}>{d.objections.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul>}
           {d.chart_read && <><div className="label">Chart reading</div><dl className="kvs" style={{ gridTemplateColumns: "1fr" }}>
             {Object.entries(d.chart_read).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k.replace("_", " ")}</dt><dd style={{ textAlign: "left", fontFamily: "var(--sans)", color: "var(--text-2)" }}>{String(v)}</dd></div>)}</dl></>}
-          {o.chart && <img className="thumb" src={`/charts/${encodeURIComponent(o.chart)}`} alt="15m chart the analyst saw" />}
+          {o.chart && <img className="thumb" src={chartUrl(o.chart)} alt="15m chart the analyst saw" />}
           <div className="sub">{o.coin} · {o.kind} · {tLondon(o.ts)}{o.correct != null ? ` · scored ${o.correct ? "right" : "wrong"} (${o.move_pct}%)` : ""}</div>
         </div>
       )}

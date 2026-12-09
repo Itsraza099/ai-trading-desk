@@ -15,3 +15,4 @@ data/*.json
 data/strategist/
 docs/backtests/setup-lab-*/trades.csv.gz
 docs/backtests/*/trades.csv.gz
+site/
