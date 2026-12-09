@@ -121,3 +121,10 @@ docs/OPERATIONS.md                     the full operating manual
 See [docs/OPERATIONS.md](docs/OPERATIONS.md). AI is off by default
 (`ai.mode: stub`, free deterministic stand-ins). To use real Claude calls, put `ANTHROPIC_API_KEY` in `.env` (never
 committed), set `ai.mode: live` and keep `ai.monthly_cap_usd` low.
+
+## About the author
+
+Built by **Raza Naazer** · [LinkedIn](https://www.linkedin.com/in/raza-naazer-82aba0171/)
+
+Designed, built and run end to end: data pipelines, backtesting research, LLM agent design and cost control, a
+real-time service on a small server, and the trading dashboard.
