@@ -1,0 +1,280 @@
+# crypto-desk configuration. PAPER TRADING ONLY.
+
+# Paper venue: prices, order book, fees, funding and contract rules come from here.
+# Public endpoints only, no keys. Switch with one line.
+venue: hyperliquid                 # hyperliquid | kucoin
+
+venues:
+  hyperliquid:                     # verified in Hyperliquid docs, Dec 2026 (base fee tier)
+    exchange: hyperliquid
+    symbols: ["BTC/USDC:USDC", "ETH/USDC:USDC", "SOL/USDC:USDC"]   # SOL added 7 Dec 2026 (backtest: no worse than BTC/ETH)
+    maker_fee: 0.00015             # 0.015%
+    taker_fee: 0.00045             # 0.045%
+    funding_hours_utc: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    funding_period_h: 1            # quoted rate is per hourly payment (1/8 of the 8h rate)
+    min_notional: 10               # "Order must have minimum value of $10"
+  kucoin:
+    exchange: kucoinfutures
+    symbols: ["BTC/USDT:USDT", "ETH/USDT:USDT"]
+    maker_fee: 0.0002
+    taker_fee: 0.0006
+    funding_hours_utc: [0, 8, 16]
+    funding_period_h: 8
+    min_notional: 0
+timeframes: ["1m", "5m", "15m", "1h", "4h", "1d"]
+candle_limit: 400                  # candles per timeframe (paged where the venue caps per call)
+loop_seconds: 60                   # scanner/desk cycle
+
+paths:
+  db: data/desk.db
+  charts: data/charts
+  rule_proposals: data/rule_proposals.md
+  events: config/events.yaml
+
+simulator:
+  starting_balance: 2000.0         # USD (USDC on Hyperliquid, USDT on KuCoin)
+  slippage_bps: 3                  # added against you on market fills and stops
+  # fees and funding schedule come from the venue above
+
+# Accounts run side by side on the same setups. Each has its own paper balance.
+accounts:
+  standard: {risk_profile: standard}
+  aggressive: {risk_profile: aggressive, shadow: true}
+  baseline: {risk_profile: standard, agents: false}   # no-AI control: rule plans straight to risk
+
+# How the rule planner (stub analyst + no-AI baseline) turns a setup into a trade.
+# Best-performing variant in the 2020-2026 backtest (still roughly break-even, NOT a proven edge).
+planner:
+  exit: trail                      # trail = ATR trailing stop, no target | fixed = fixed reward:risk target
+  trail_mult: 3.0
+  entry: limit                     # limit = maker entry 0.25 ATR better, cancelled after 3h | market
+  limit_offset_atr: 0.25
+  limit_expiry_h: 3
+
+# Free public data from other exchanges, used as a crowding filter (funding + open interest).
+cross_venues: [binanceusdm, bybit, okx]
+
+risk_profiles:
+  standard:
+    risk_per_trade: 0.01           # 1% of equity lost if the stop is hit
+    leverage: 2                    # phase 1 leverage
+    max_leverage: 5
+    min_stop_to_liq_fraction: 0.5  # stop must sit at most 50% of the way to liquidation
+    max_positions: 2
+    daily_loss_stop: 0.03          # no new entries until next UTC day
+    weekly_loss_pause: 0.08        # no new entries until next ISO week
+    kill_switch_drawdown: 0.15     # from peak equity: flatten + halt until manual reset
+    news_blackout_minutes: 15
+    min_reward_risk: 1.5
+  aggressive:
+    risk_per_trade: 0.03
+    leverage: 10
+    max_leverage: 10
+    min_stop_to_liq_fraction: 0.5
+    max_positions: 2
+    daily_loss_stop: 0.08
+    weekly_loss_pause: 0.20
+    kill_switch_drawdown: 0.35
+    news_blackout_minutes: 15
+    min_reward_risk: 1.5
+
+  # Intraday swing profiles: risk per trade sets the size; leverage is the result, capped.
+  intraday_standard:
+    risk_per_trade: 0.01
+    leverage: 5
+    max_leverage: 5
+    min_stop_to_liq_fraction: 0.5
+    max_positions: 4             # Owner 8 Dec 2026 ("yes 4"): 1 per coin, up to 4 open (expansion test: 8% -> 11%/yr, same worst drop)
+    daily_loss_stop: 0.03
+    weekly_loss_pause: 0.08
+    kill_switch_drawdown: 0.15
+    news_blackout_minutes: 15
+    min_reward_risk: 1.5
+  intraday_aggr:                 # id_aggr (owner, 7 Dec 2026): 3% risk, up to 10x; -3% day, -20% week, -35% kill
+    risk_per_trade: 0.03
+    leverage: 10
+    max_leverage: 10
+    min_stop_to_liq_fraction: 0.5
+    max_positions: 4             # Owner 8 Dec 2026 ("yes 4"); 3% x 4 tested: worst drop -23.5% vs -20.7% (2024-26), no extra cap
+    daily_loss_stop: 0.03        # = one full loss stops the day
+    weekly_loss_pause: 0.20      # ~ eight losses in a week pause it (loosened, Owner 7 Dec 2026)
+    kill_switch_drawdown: 0.35   # ~ 15 straight losses halt it until a manual reset
+    news_blackout_minutes: 15
+    min_reward_risk: 1.5
+  intraday_aggressive:
+    risk_per_trade: 0.03
+    leverage: 10
+    max_leverage: 10
+    min_stop_to_liq_fraction: 0.5
+    max_positions: 2
+    daily_loss_stop: 0.08
+    weekly_loss_pause: 0.20
+    kill_switch_drawdown: 0.35
+    news_blackout_minutes: 15
+    min_reward_risk: 1.5
+
+scanner:
+  volume_spike_ratio: 3.0
+  rsi_oversold: 25
+  rsi_overbought: 75
+  vwap_stretch_atr: 2.0
+  funding_extreme: 0.0005          # per 8h
+  max_spread_bps: 5
+  # Volatility handling. fixed: stand aside when 1h ATR > chaos_atr_pct of price.
+  # scaled: compare 1h ATR% with its own recent median; above vol_block_ratio stand aside,
+  # in between shrink risk by 1/ratio (floor vol_min_scale). Stops are ATR-based so they widen anyway.
+  vol_mode: fixed
+  chaos_atr_pct: 0.03
+  vol_block_ratio: 3.0
+  vol_min_scale: 0.25
+  crowding_funding: 0.0003         # avg cross-exchange funding above this = crowded side; don't chase it
+  flush_range_atr: 3.0
+  flush_volume_ratio: 3.0
+  # Trading playbooks. The 15-month backtest (Dec 2026) showed news_reaction, 15m trend_follow,
+  # mean_reversion and flush_fade losing heavily after fees, so they are off. Stand-aside and the
+  # crowding filter stay on as filters.
+  # Intraday playbooks are OFF: none had an edge in the 2020-2026 walk-forward test.
+  # The main strategy is the daily trend account below (crypto-desk daily ...).
+  playbooks: []
+  daily_filter: false              # true = longs only above the daily 200-day SMA, shorts only below
+  # available but off: trend_follow, mean_reversion, news_reaction, squeeze_watch, flush_fade
+
+agents:
+  mode: stub                       # stub | live  (live needs ANTHROPIC_API_KEY and the owner's approval)
+  setup: lean                      # lean | full
+  monthly_spend_cap_usd: 25
+  chart_ab_test: true              # analyst A/B: with vs without chart image
+  models:
+    lean:
+      analyst: claude-sonnet-5-5
+      challenger: claude-sonnet-5-5
+      checker: claude-haiku-5-5
+      news: claude-haiku-5-5
+      reviewer: claude-sonnet-5-5
+    full:
+      analyst: claude-opus-5-5
+      challenger: claude-opus-5-5
+      checker: claude-haiku-5-5
+      news: claude-haiku-5-5
+      reviewer: claude-opus-5-5
+
+news:
+  rss_feeds:
+    - https://www.sec.gov/news/pressreleases.rss
+    - https://www.cftc.gov/RSS/RSSGP/rssgp.xml
+    - https://www.kucoin.com/rss/news
+  poll_seconds: 300
+
+# MAIN STRATEGY: daily trend following, paper only (crypto-desk daily run / status).
+daily:
+  db: data/daily.db
+  coins: {BTC: "BTC/USDC:USDC", ETH: "ETH/USDC:USDC"}   # Hyperliquid public prices
+  signal: sma200                   # long while the daily close is above the 200-day average
+  direction: long_flat             # otherwise cash
+  starting_balance: 2000           # paper; reset from 200 on 7 Dec 2026 (owner: $2 risk per trade is too small)
+  target_vol: 0.5                  # size = half the equity per coin x min(50% / 30-day vol, max_leverage)
+  max_leverage: 2                  # exposure cap: each coin's half is at most 2x, so the account is at most 2x
+  margin_leverage: 3               # isolated-margin setting (liquidation ~31% away, far beyond the stop)
+  trail_atr: 3                     # trailing stop 3 x daily ATR(20) below the best close
+  kill_switch_drawdown: 0.25       # 25% below peak equity: close all, halt, wait for a manual reset
+  # Paper accounts run side by side with the settings above; each can override any of them.
+  accounts:
+    main_sma200: {}                                    # the main rule (state in data/daily.db)
+    fast_sma50: {signal: sma50, db: data/daily_sma50.db}   # faster comparison: 50-day average
+    ai_sma200: {ai: true, db: data/daily_ai.db}            # same 200-day rule + AI agents (see ai: below)
+
+# AI agents for the ai_sma200 account. They can only reduce risk: veto/tighten a buy, tighten a stop,
+# exit early, or pause buys on major confirmed news. Sizing, rule, leverage and kill switch stay in code.
+ai:
+  mode: stub                     # stub = free deterministic stand-ins | live = real Claude calls (needs ANTHROPIC_API_KEY; capped below)
+  provider: anthropic            # anthropic (OpenRouter/crypto payment: add when you choose it)
+  monthly_cap_usd: 10            # hard cap for ALL AI accounts together; alert at 80%, all calls stop at 100%
+  models:
+    analyst: claude-sonnet-5-5   # chart reading (entry review + daily position review)
+    manager: claude-haiku-5-5    # hourly check of open intraday positions (escalates to the analyst model)
+    strategist: claude-sonnet-5-5 # weekly pattern review -> backtested rule proposals
+    challenger: claude-sonnet-5-5
+    reviewer: claude-sonnet-5-5  # post-trade review -> proposed lessons
+    news: claude-haiku-5-5       # headline screening only
+  chart_images: true             # send daily + 4h chart images to the analyst
+  eval_days: 7                   # score each AI decision against the price 7 days later
+  news:
+    max_age_h: 6                 # only headlines from the last 6 hours
+    intraday_every_min: 2        # 9 Dec 2026 (owner, live checks): fetch feeds every 2 min, score only new headlines
+    # sources: default list in ai/news.py (SEC, CFTC, FCA, CoinDesk, Cointelegraph, The Block, Decrypt)
+
+# INTRADAY SWING paper accounts (day trading, hours to a day, long + short). Runs every 15 minutes.
+# Backtest 2020-2026: none of the 4 setups had an edge after costs; these are the two least-bad, run as the
+# live test of whether AI chart reading adds the missing edge (id_plain = control, id_ai = AI-reviewed).
+intraday:
+  db: data/intraday.db
+  manager_events:                  # 9 Dec 2026 (owner, live checks): Trade Manager also reviews AI positions when...
+    enabled: true
+    near_r: 0.25                   # ...price is within 0.25R of the stop or first target
+    fast_move_r: 0.5               # ...price moved 0.5R against it within the current 15m candle
+    funding_spike: 0.0001          # ...funding against it is >= 0.01%/h (~88%/yr); or a 6+/10 headline on the coin
+    min_gap_min: 15                # at most one review per position per 15 min (plus the hourly one)
+  decision_review:                 # 9 Dec 2026 (the owner): check every take/skip call once its outcome is known
+    wait_hours: 24                 # judge after a day (moves at 4h and 24h are recorded too)
+    ai_reviews: true               # written review of clear AI mistakes (reviewer model, effort high)
+    max_ai_reviews_per_day: 3      # ~$0.03 each: at most ~$2.70/month
+    lesson_trials: true            # 9 Dec 2026 (the owner): lessons from repeatable mistakes go live at once as a trial...
+    trial_calls: 10                # ...and are removed automatically if the analyst's next 10 reviewed calls are less accurate
+    max_trials: 2                  # at most 2 on trial at once (more wait for approval), so each can be judged
+  timeframes: ["15m", "1h", "4h", "1d"]
+  # 8 Dec 2026 (owner, after docs/backtests/2026-12-08-setup-lab-summary.md): add the 4h breakout on all coins,
+  # stop failed breakout (lost on every coin in both samples), keep flush fade on BTC only.
+  setups: [id_flush, id_donchian4h]
+  setup_symbols: {id_flush: [BTC]}     # a setup listed here only trades these coins; unlisted = all coins
+  # 8 Dec 2026 (owner "sure add it"): coins that passed the pre-registered 4h-breakout test on 10 more coins
+  # (docs/backtests/expansion-2026-12-08). Intraday desk only; daily desk unchanged. DOGE passed narrowly.
+  extra_symbols: ["BNB/USDC:USDC", "DOGE/USDC:USDC"]
+  entry: limit
+  # Regime filter (code, applies to BOTH accounts). Chosen in-sample 2020-07..2023-12 from 10 pre-declared
+  # candidates (src/crypto_desk/rule_lab.py), then tested out-of-sample 2024-01..2026-12 on BTC+ETH:
+  # profit factor 0.87 -> 0.92, return -29.8% -> -15.5%, removes ~25% of setups. Still a losing system on its own.
+  regime_rules:
+    - {title: "skip low-volume signal bars", setups: [id_flush, id_failed_break], side: both,
+       conditions: [{field: vol_ratio_15m, op: "<", value: 1.0}]}
+  starting_balance: 2000           # paper; 1% risk per trade = $20. Reset from 200 on 7 Dec 2026
+  accounts:
+    id_plain: {risk_profile: intraday_standard}
+    id_ai: {risk_profile: intraday_standard, ai: true}
+    id_aggr: {risk_profile: intraday_aggr, ai_from: id_ai}   # same AI verdicts as id_ai, 3x the risk
+    # 9 Dec 2026 (owner: "Levels + test range account"): EXPERIMENTAL, kept apart from the main rules-vs-AI comparison.
+    # Trades only id_range (bounces off code-detected support/resistance, AI analyst + challenger decide), all coins,
+    # trend-agnostic. The mechanical version failed its backtest (docs/backtests/range-2026-12-09).
+    id_range: {risk_profile: intraday_standard, ai: true, setups: [id_range], experimental: true}
+  range:                           # candidate rules for id_range (code); the AI filters them
+    near_atr: 0.3                  # the 15m bar came within 0.3 x 1h ATR of the level ...
+    max_away_atr: 1.0              # ... and closed back inside, at most 1 x 1h ATR from it
+    min_strength: 3                # level strength 1-3 (swing touches on 1h/4h, volume zones); also needs a rejection close
+    max_ai_calls_per_day: 4        # cost cap: one AI review per 6h slot (~$0.02 each -> ~$2.5/month max); the rest are logged + shadow-scored
+
+# Alerts. Turn a channel on here, then put its credentials in .env (see .env.example).
+# Test with: uv run crypto-desk alerts-test
+alerts:
+  telegram: false
+  email: false
+
+# Learning loop (9 Dec 2026). The owner chose "Auto-apply, tell me, easy undo": skip-rules from the weekly strategist that
+# pass this backtest gate go live by themselves for ALL accounts, with a Telegram note and a one-command undo.
+# Risk limits, leverage, position caps and the kill switch never change automatically.
+learning:
+  auto_apply_rules:
+    enabled: true
+    min_trades: 30          # out-of-sample trades left after the rule
+    max_removed_pct: 50     # a rule may skip at most half the setups
+health:                     # self-healing (watchdog every 30 min + desk checks every run); never touches risk limits
+  self_heal: true
+  dashboard_url: http://127.0.0.1:8791/api/now
+  disk_prune_pct: 85        # prune chart images / logs older than 30 days above this
+  disk_alert_pct: 90
+  min_free_mb: 80
+
+watcher:                    # real-time watcher (crypto-desk-watcher service); paper only, public data, no keys
+  trigger_runs: true        # start the intraday run seconds after each 15m candle closes (the :01 timer is the fallback)
+  close_delay_s: 5
+  live_every_s: 120         # live checks between runs: news screen + news exits + event-driven Trade Manager
+  liq_warn_pct: 3           # warn once when price is within 3% of a position's liquidation price
+

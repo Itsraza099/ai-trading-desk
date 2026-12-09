@@ -1,0 +1,7 @@
+# Scheduled market-moving events (UTC). The risk layer blocks new entries
+# within news_blackout_minutes either side of each one.
+# Add FOMC, CPI, NFP etc. as you see them on an economic calendar.
+events:
+  # - name: US CPI (example)
+  #   time: "2026-12-10T13:30:00Z"
+  []

@@ -1,0 +1,475 @@
+{
+ "candidates": {
+  "extreme volatility (>2x normal)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 934,
+     "win_rate": 36.6,
+     "avg_R": -0.021,
+     "profit_factor": 0.82,
+     "return_pct": -55.9,
+     "max_drawdown_pct": -60.6
+    },
+    "trades_removed_pct": 3.0
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 595,
+     "win_rate": 38.7,
+     "avg_R": -0.009,
+     "profit_factor": 0.9,
+     "return_pct": -23.9,
+     "max_drawdown_pct": -30.7
+    },
+    "trades_removed_pct": 4.5
+   },
+   "verdict": "helps",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "high volatility (>1.5x normal)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 872,
+     "win_rate": 36.1,
+     "avg_R": -0.036,
+     "profit_factor": 0.8,
+     "return_pct": -59.0,
+     "max_drawdown_pct": -62.7
+    },
+    "trades_removed_pct": 9.4
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 533,
+     "win_rate": 39.4,
+     "avg_R": 0.026,
+     "profit_factor": 0.97,
+     "return_pct": -7.6,
+     "max_drawdown_pct": -23.7
+    },
+    "trades_removed_pct": 14.4
+   },
+   "verdict": "helps",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "dead market (<0.7x normal)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 830,
+     "win_rate": 36.9,
+     "avg_R": -0.015,
+     "profit_factor": 0.85,
+     "return_pct": -46.8,
+     "max_drawdown_pct": -54.9
+    },
+    "trades_removed_pct": 13.8
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 513,
+     "win_rate": 38.4,
+     "avg_R": -0.019,
+     "profit_factor": 0.87,
+     "return_pct": -25.4,
+     "max_drawdown_pct": -30.7
+    },
+    "trades_removed_pct": 17.7
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "flat 4h trend (<0.3 ATR)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 814,
+     "win_rate": 36.6,
+     "avg_R": -0.03,
+     "profit_factor": 0.81,
+     "return_pct": -54.6,
+     "max_drawdown_pct": -61.9
+    },
+    "trades_removed_pct": 15.5
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 518,
+     "win_rate": 37.3,
+     "avg_R": -0.032,
+     "profit_factor": 0.84,
+     "return_pct": -31.1,
+     "max_drawdown_pct": -36.6
+    },
+    "trades_removed_pct": 16.9
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "weak 4h trend (<0.5 ATR)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 687,
+     "win_rate": 35.2,
+     "avg_R": -0.052,
+     "profit_factor": 0.76,
+     "return_pct": -55.5,
+     "max_drawdown_pct": -60.9
+    },
+    "trades_removed_pct": 28.7
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 430,
+     "win_rate": 37.4,
+     "avg_R": -0.019,
+     "profit_factor": 0.87,
+     "return_pct": -23.4,
+     "max_drawdown_pct": -29.8
+    },
+    "trades_removed_pct": 31.0
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "Asia session": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 848,
+     "win_rate": 35.8,
+     "avg_R": -0.038,
+     "profit_factor": 0.79,
+     "return_pct": -56.3,
+     "max_drawdown_pct": -65.4
+    },
+    "trades_removed_pct": 11.9
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 526,
+     "win_rate": 39.2,
+     "avg_R": -0.004,
+     "profit_factor": 0.9,
+     "return_pct": -19.1,
+     "max_drawdown_pct": -32.2
+    },
+    "trades_removed_pct": 15.6
+   },
+   "verdict": "helps",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "late US session": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 886,
+     "win_rate": 36.9,
+     "avg_R": -0.02,
+     "profit_factor": 0.84,
+     "return_pct": -52.2,
+     "max_drawdown_pct": -59.1
+    },
+    "trades_removed_pct": 8.0
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 574,
+     "win_rate": 37.6,
+     "avg_R": -0.033,
+     "profit_factor": 0.84,
+     "return_pct": -34.0,
+     "max_drawdown_pct": -38.2
+    },
+    "trades_removed_pct": 7.9
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "stretched 1h RSI": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 962,
+     "win_rate": 37.0,
+     "avg_R": -0.017,
+     "profit_factor": 0.84,
+     "return_pct": -54.5,
+     "max_drawdown_pct": -61.7
+    },
+    "trades_removed_pct": 0.1
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 612,
+     "win_rate": 38.2,
+     "avg_R": -0.02,
+     "profit_factor": 0.87,
+     "return_pct": -29.6,
+     "max_drawdown_pct": -34.4
+    },
+    "trades_removed_pct": 1.8
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "crowded funding": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "trades_removed_pct": 0.0
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "trades_removed_pct": 0.0
+   },
+   "verdict": "does_not_help",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  },
+  "low-volume signal bar (<1x)": {
+   "in_sample": {
+    "baseline": {
+     "trades": 963,
+     "win_rate": 37.1,
+     "avg_R": -0.016,
+     "profit_factor": 0.84,
+     "return_pct": -53.7,
+     "max_drawdown_pct": -60.6
+    },
+    "with_rule": {
+     "trades": 776,
+     "win_rate": 37.9,
+     "avg_R": 0.029,
+     "profit_factor": 0.87,
+     "return_pct": -38.5,
+     "max_drawdown_pct": -46.5
+    },
+    "trades_removed_pct": 19.4
+   },
+   "out_of_sample": {
+    "baseline": {
+     "trades": 623,
+     "win_rate": 38.4,
+     "avg_R": -0.018,
+     "profit_factor": 0.87,
+     "return_pct": -29.8,
+     "max_drawdown_pct": -34.9
+    },
+    "with_rule": {
+     "trades": 468,
+     "win_rate": 39.5,
+     "avg_R": 0.015,
+     "profit_factor": 0.92,
+     "return_pct": -15.5,
+     "max_drawdown_pct": -28.6
+    },
+    "trades_removed_pct": 24.9
+   },
+   "verdict": "helps",
+   "periods": {
+    "in_sample": "2020-07-01 to 2024-01-01",
+    "out_of_sample": "2024-01-01 to 2026-12-07"
+   }
+  }
+ },
+ "chosen_in_sample": "low-volume signal bar (<1x)",
+ "chosen_out_of_sample": {
+  "baseline": {
+   "trades": 623,
+   "win_rate": 38.4,
+   "avg_R": -0.018,
+   "profit_factor": 0.87,
+   "return_pct": -29.8,
+   "max_drawdown_pct": -34.9
+  },
+  "with_rule": {
+   "trades": 468,
+   "win_rate": 39.5,
+   "avg_R": 0.015,
+   "profit_factor": 0.92,
+   "return_pct": -15.5,
+   "max_drawdown_pct": -28.6
+  },
+  "trades_removed_pct": 24.9
+ },
+ "ship": true
+}

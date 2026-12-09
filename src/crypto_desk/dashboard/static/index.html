@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto-desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230A0B0D'/%3E%3Cpath d='M3 11l3-3 2 2 5-5' stroke='%23d6a54a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg viewBox="0 0 16 16" class="brand-mark" aria-hidden="true"><path d="M2 12l3.5-3.5 2.5 2.5L14 5" /></svg>
+      <span>crypto&#8209;desk</span>
+    </div>
+    <nav>
+      <a href="#overview" data-page="overview" class="nav-link">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>
+        Control room</a>
+      <a href="#chart" data-page="chart" class="nav-link">
+        <svg viewBox="0 0 16 16"><path d="M4 3v10M4 5h-1.5v5H4M10 2v12M10 4H8.5v6H10M7 8l0 0"/></svg>
+        Live chart</a>
+      <a href="#decisions" data-page="decisions" class="nav-link">
+        <svg viewBox="0 0 16 16"><path d="M3 3h10M3 8h10M3 13h6"/></svg>
+        Decisions</a>
+      <a href="#ai" data-page="ai" class="nav-link">
+        <svg viewBox="0 0 16 16"><path d="M8 2v12M3 14h10M3.5 5h9M3.5 5 2 9h3zM12.5 5 11 9h3z"/></svg>
+        AI scorecard</a>
+      <div class="nav-sep">Later</div>
+      <span class="nav-link disabled"><svg viewBox="0 0 16 16"><path d="M2 13h12M4 10l3-3 2 2 4-5"/></svg>Trade replay</span>
+      <span class="nav-link disabled"><svg viewBox="0 0 16 16"><path d="M3 2h7l3 3v9H3z"/></svg>Research</span>
+    </nav>
+    <div class="rail-foot">
+      <div class="label">Paper only</div>
+      <p>No exchange keys. No real orders. Prices: Hyperliquid public data.</p>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="tb-left">
+      <h1 id="page-title">Control room</h1>
+      <span class="badge badge-paper">PAPER</span>
+      <span class="badge badge-demo" id="demo-badge" hidden>DEMO DATA · not real</span>
+    </div>
+    <div class="tb-right">
+      <div class="status" id="status"><span class="dot"></span><span id="status-text">connecting</span></div>
+      <div class="pill num" id="ai-pill" title="AI spend this month vs cap">AI —</div>
+      <div class="clock num" id="clock" title="London time">--:--:--</div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- CONTROL ROOM -->
+    <section class="page" id="page-overview">
+      <div class="grid">
+        <div class="col-12 section-label">Accounts <span class="hint">equity in USD, $200 start each</span></div>
+        <div class="col-12 cards" id="cards"></div>
+
+        <div class="col-8 panel fill">
+          <div class="panel-head">
+            <div class="section-label">Equity</div>
+            <div class="legend" id="eq-legend"></div>
+          </div>
+          <div class="chart-box" id="eq-chart"></div>
+        </div>
+        <div class="col-4 stack">
+          <div class="panel">
+            <div class="panel-head"><div class="section-label">Heartbeat</div></div>
+            <div id="heartbeat"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="section-label">AI spend</div><span class="hint" id="ai-mode"></span></div>
+            <div id="ai-spend"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="section-label">Risk · intraday</div></div>
+            <div id="risk"></div>
+          </div>
+        </div>
+
+        <div class="col-12 panel">
+          <div class="panel-head"><div class="section-label">Open positions</div></div>
+          <div id="positions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE CHART -->
+    <section class="page" id="page-chart" hidden>
+      <div class="toolbar">
+        <div class="seg" id="coin-seg"></div>
+        <div class="seg" id="tf-seg">
+          <button data-tf="15m" class="on">15m</button><button data-tf="1h">1h</button><button data-tf="4h">4h</button>
+        </div>
+        <div class="seg" id="acct-seg">
+          <button data-acct="all" class="on">Both</button><button data-acct="id_plain">Rules</button><button data-acct="id_ai">AI</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="ghost-toggle" checked><span></span>AI vetoes as ghosts</label>
+        <div class="spacer"></div>
+        <div class="chart-key">
+          <span><i class="k k-long"></i>long</span><span><i class="k k-short"></i>short</span>
+          <span><i class="k k-exit"></i>exit</span><span><i class="k k-ghost"></i>vetoed</span>
+          <span><i class="k k-stop"></i>stop</span><span><i class="k k-target"></i>target</span>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="col-9 panel chart-panel">
+          <div class="chart-box tall" id="px-chart"></div>
+          <div class="chart-msg" id="px-msg" hidden></div>
+        </div>
+        <div class="col-3 panel">
+          <div class="panel-head"><div class="section-label">On this chart</div></div>
+          <div id="chart-list" class="scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DECISIONS -->
+    <section class="page" id="page-decisions" hidden>
+      <div class="toolbar">
+        <div class="seg" id="dec-filter">
+          <button data-f="all" class="on">All</button><button data-f="veto">AI vetoed</button>
+          <button data-f="approve">AI approved</button><button data-f="daily">Daily AI</button>
+        </div>
+        <div class="spacer"></div>
+        <span class="hint" id="dec-count"></span>
+      </div>
+      <div id="feed" class="feed"></div>
+    </section>
+
+    <!-- AI SCORECARD -->
+    <section class="page" id="page-ai" hidden>
+      <div class="grid">
+        <div class="col-7 panel">
+          <div class="panel-head"><div class="section-label">Rules vs AI · intraday</div><span class="hint">same setups, same risk</span></div>
+          <div id="h2h"></div>
+        </div>
+        <div class="col-5 panel">
+          <div class="panel-head"><div class="section-label">Is the AI earning its keep?</div></div>
+          <div id="value"></div>
+        </div>
+        <div class="col-5 panel">
+          <div class="panel-head"><div class="section-label">Call accuracy · scored 24h later</div></div>
+          <div id="accuracy"></div>
+        </div>
+        <div class="col-7 panel">
+          <div class="panel-head"><div class="section-label">Lessons</div><span class="hint">approve with: uv run crypto-desk ai approve N --intraday</span></div>
+          <div id="lessons"></div>
+        </div>
+        <div class="col-12 panel">
+          <div class="panel-head"><div class="section-label">News radar · last 48h</div><span class="hint">headlines only, scored by the news scout</span></div>
+          <div id="news"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img alt="AI chart snapshot"></div>
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

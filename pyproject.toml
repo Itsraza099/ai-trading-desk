@@ -1,0 +1,40 @@
+[project]
+name = "crypto-desk"
+version = "0.1.0"
+description = "Paper-trading crypto futures desk (KuCoin public data, no real orders)"
+readme = "README.md"
+authors = [
+    { name = "crypto-desk contributors" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.17.0",
+    "ccxt>=4.5.96",
+    "feedparser>=6.0.14",
+    "matplotlib>=3.11.2",
+    "mplfinance>=0.12.10b0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "requests>=2.34.2",
+    "six>=1.17.0",
+    "starlette>=1.10.0",
+    "streamlit>=1.68.0",
+    "uvicorn>=0.55.0",
+    "websockets>=15",
+]
+
+[project.scripts]
+crypto-desk = "crypto_desk:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
